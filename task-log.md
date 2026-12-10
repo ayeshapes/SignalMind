@@ -24,3 +24,13 @@ Environment: Claude's cloud workspace (Linux), used instead of your PC.
 - mkdir -p data/raw data/processed models results
 - CHECK all four folders exist under signalmind/: PASS
 - Drop 1 status: the zip from Developer B covers Drop 1's project files (pyproject.toml, requirements*.txt, config.yaml, .gitignore) but is missing signalmind/features.py, which prepare_data.py imports, plus the Part 1 training script and tests. T4 can install it; T5 will fail until B sends the missing files.
+
+## T4. Take Drop 1 and install (2026-12-10)
+- Unzipped Developer B's zip into signalmind/, merging folders (config.yaml came with it, as allowed for Drop 1).
+- python -m pip install --upgrade pip; pip install -r requirements.txt; pip install -e .
+- python -c "import lightgbm, sklearn, pandas; print('ok')" -> ok
+- python -m pytest -q -> 3 passed, 3 skipped, 0 failed (API tests skip until models and data exist). One harmless deprecation warning from starlette about httpx.
+- CHECK import prints ok: PASS
+- CHECK pytest has no failures: PASS
+- Commit: "Code drop 1" (70007a9)
+- Warning for T5/T7: the drop has no signalmind/features.py, no scripts/train_baselines.py, and no leakage test (tests/test_features.py). pytest passes only because those tests are not there yet.
