@@ -209,3 +209,10 @@ h=24: test MAE 223.9, vs historical_average: A better
 - notes.md has the improvement log (3 rows) and the five error-analysis bullets: PASS
 - 2.6 improvement experiments not started, as instructed.
 - Commit: for the user to run: git add . && git commit -m "Part 2: tuning, multi-horizon models, intervals, error analysis"
+
+## T17. Drop 4 and the API tests (2026-12-10)
+- No new drop: Developer B's updated zip (installed before T5) already contains the Drop 4 code (app/, dashboard/, tests/test_api.py). app/ and tests/test_api.py match it exactly.
+- Recipe D: pip install -r requirements.txt; pip install -e . (nothing new to install)
+- python -m pytest -q -> 10 passed, 0 skipped, 0 failed
+- CHECK the three API tests passed, not skipped: PASS (test_health_lists_models, test_empty_history_gives_422, test_unknown_time_gives_404)
+- Commit: for the user to run. No code changed, so the commit holds only this log entry.
