@@ -216,3 +216,19 @@ h=24: test MAE 223.9, vs historical_average: A better
 - python -m pytest -q -> 10 passed, 0 skipped, 0 failed
 - CHECK the three API tests passed, not skipped: PASS (test_health_lists_models, test_empty_history_gives_422, test_unknown_time_gives_404)
 - Commit: for the user to run. No code changed, so the commit holds only this log entry.
+
+## T18. Run the API and check /forecast (2026-12-10)
+- uvicorn app.main:app (port 8000). /docs -> HTTP 200. /health -> status ok, horizons [1, 3, 6, 12, 24], data_loaded true
+- curl "http://127.0.0.1:8000/forecast?as_of=2018-06-05T12:00:00":
+
+| horizon | target time | forecast | 80% interval | actual |
+|---|---|---|---|---|
+| 1 h | 2018-06-05 13:00 | 5,199 | 5,075 to 5,446 | 5,285 |
+| 3 h | 2018-06-05 15:00 | 6,023 | 5,895 to 6,119 | 6,102 |
+| 6 h | 2018-06-05 18:00 | 4,508 | 4,224 to 4,728 | 4,582 |
+| 12 h | 2018-06-06 00:00 | 606 | 538 to 754 | 663 |
+| 24 h | 2018-06-06 12:00 | 5,117 | 4,815 to 5,363 | 5,098 |
+
+- CHECK five forecasts, lower <= forecast <= upper, actual filled in: PASS (all five actuals also fall inside their intervals)
+- Server stopped after the check.
+- Commit: for the user to run: git add . && git commit -m "Part 4: FastAPI service"
