@@ -35,3 +35,19 @@ The same hour last week is by far the strongest driver of the 24 h forecast, fol
 - PSI of traffic volume, training vs test: 0.0146, well below 0.1, so the volume distribution is stable and there is no sign of drift.
 - 7 of 39 test weeks have an MAE above 1.5 times the validation MAE (214.7): the weeks ending 14 Jan, 28 Jan, 25 Feb, 11 Mar, 8 Apr, 15 Apr and 8 Jul 2018. The worst is the week of the 14 April blizzard (MAE 527, 2.45 times validation), followed by the weeks holding the 22 January storm, the 5 March storm and 4 July. Winter weeks run hotter overall; from May to September almost every week is below the validation MAE.
 - Reading: the bad weeks are one-off events (storms and holidays from the error analysis), not a lasting change in traffic, so retraining would not fix them. Better weather and holiday features would.
+
+## Part 6: forecast-driven signal timing (simulation)
+
+`python scripts/signal_demo.py` (and `--scale 0.15`, `--scale 0.35`) on every usable test hour of 2018 (6,334 hours). Each hour gets three two-phase plans, all scored against that hour's actual demand: a fixed 60 s cycle with equal greens, a Webster plan built from the 1-hour forecast (adaptive), and a Webster plan built from the true demand (oracle, the best any forecaster could do).
+
+| Scale | Fixed delay (s/veh) | Adaptive delay | Oracle delay | Oversaturated hours (fixed / adaptive) |
+|---|---|---|---|---|
+| 0.15 | 14.3 | 11.3 | 11.3 | 0% / 0% |
+| 0.25 (default) | 38.9 | 29.9 | 29.5 | 17.7% / 1.9% |
+| 0.35 | 74.9 | 79.3 | 78.9 | 45.7% / 31.6% |
+
+At the default scale the forecast-driven plan cuts average delay by 9.0 s per vehicle (23%) against fixed timing and is within 0.4 s of the oracle, so forecast error costs almost nothing here. It also cuts the share of oversaturated hours from 17.7% to 1.9%. Savings are largest in the shoulders of the rush hours (6 am, 8 to 10 am, 3 pm, 5 to 6 pm) and overnight. At the 7 am and 4 pm peaks the adaptive plans show slightly higher delay than fixed, and at scale 0.35 they lose overall; in both cases most hours are oversaturated, where the delay formula is capped and understates the fixed plan's delay, so those numbers should not be quoted.
+
+Checks: oracle is never worse than the forecast plan (PASS) and the forecast plan is close to the oracle (PASS).
+
+Assumptions (from `src/signalmind/signal.py` and `scripts/signal_demo.py`): 25% of freeway volume reaches the junction (`--scale`); approach A gets 60% of it from 06:00 to 10:59, 40% from 15:00 to 19:59, otherwise 50%; the split is assumed known, only the total is forecast; saturation flow 1,800 vehicles per hour of green per approach; 4 s lost time per phase, two phases; cycle 40 to 120 s; minimum green 7 s; fixed plan 60 s with equal greens; two-term Webster delay, capped at degree of saturation 0.98. The sensor is on a freeway, not at a junction, so these are illustrative numbers for an invented junction, not real-world signal gains.

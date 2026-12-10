@@ -4,7 +4,7 @@
 
 ## 1. The problem and why it matters
 
-Traffic volume on a city freeway follows a strong rhythm: quiet nights, a sharp morning peak, a midday plateau, a second peak in the evening, and lighter weekends. If you can forecast that rhythm a few hours or a day ahead, you can plan staffing for incident response, time maintenance work for quiet hours, warn drivers about congestion, and, eventually, feed forecasts into signal timing on the roads around the freeway.
+Traffic volume on a city freeway follows a strong rhythm: quiet nights, a sharp morning peak, a midday plateau, a second peak in the evening, and lighter weekends. If you can forecast that rhythm a few hours or a day ahead, you can plan staffing for incident response, time maintenance work for quiet hours, warn drivers about congestion, and, the main goal of this project, replace signals that run on a constant timing plan with plans that adapt to the traffic that is about to arrive.
 
 SignalMind forecasts hourly traffic volume on westbound I-94 between Minneapolis and St Paul, 1, 3, 6, 12 and 24 hours ahead, and gives an 80% prediction interval with every forecast. The goal was not just a model with a good number, but a workflow you can trust: no information from the future, honest baselines, statistical comparisons, and a clear account of where the model fails.
 
@@ -94,9 +94,25 @@ The intervals cover 69% to 74% of actual values at 1 to 12 hours, short of the 8
 
 A drift check over the test year finds no shift in the traffic distribution (population stability index 0.015, well below the 0.1 threshold). Seven of 39 test weeks have an error above 1.5 times the validation MAE, and all seven contain the storms or 4 July. The problems are one-off events, not a changing road, so retraining more often would not fix them.
 
-## 8. Signal-timing demo
+## 8. From forecasts to dynamic signal timing
 
-Not done for this release. The repository includes a demonstration (`signal_demo.py`) that turns the 1-hour forecast into a signal plan with Webster's formula and compares its delay with a fixed 60-second plan and with a plan built on the true demand. It is an illustration on stated assumptions, since the sensor is on a freeway rather than at a junction, and it was not run before the deadline.
+Most signals run a fixed plan: the same cycle and the same green split all day. The point of forecasting is to change that. Every hour, SignalMind takes the 1-hour forecast and builds a new plan with Webster's method: the cycle length grows with total demand, and green time is split in proportion to each approach's demand. That plan is compared with a fixed 60-second plan with equal greens, and with a plan built from the true demand, the best any forecaster could achieve. Every plan is scored against the actual traffic of that hour, using Webster's delay formula.
+
+The sensor sits on a freeway, not at a junction, so the junction is invented: 25% of the freeway volume reaches it, split 60/40 between two approaches in the morning rush, 40/60 in the evening rush and evenly otherwise. Saturation flow is 1,800 vehicles per hour of green, with 4 seconds lost per phase, a cycle of 40 to 120 seconds and a minimum green of 7 seconds.
+
+Over all 6,334 usable test hours of 2018:
+
+| Plan | Average delay (s per vehicle) | Oversaturated hours |
+|---|---|---|
+| Fixed time | 38.9 | 17.7% |
+| Adaptive, from the forecast | 29.9 | 1.9% |
+| Best possible (true demand) | 29.5 | 1.8% |
+
+The forecast-driven plan cuts average delay by 9 seconds per vehicle, 23%, and is within 0.4 seconds of the plan that knows the future. In other words, the forecast is accurate enough that almost all of the available benefit is captured. It also nearly eliminates oversaturated hours, where queues would build up under fixed timing. The biggest savings come in the shoulders of the rush hours, when a fixed plan gives the lighter approach far too much green.
+
+Two cautions. With less traffic (scale 0.15) the saving is 3 seconds per vehicle (21%); with much more (0.35), most hours are oversaturated for every plan, the delay formula is capped, and the comparison is not meaningful. The same happens at the 7 am and 4 pm peaks, where the adaptive plan even looks slightly worse. And the whole result is a simulation on an invented junction: it shows the method works, not what a real junction would gain. A traffic simulator such as SUMO, and real junction counts, would be the next step.
+
+The dashboard's Signal timing tab shows the same comparison for any chosen hour.
 
 ## 9. Serving the forecasts
 
@@ -110,6 +126,7 @@ The models are served by a FastAPI service (`/health`, `/metrics`, `/forecast`, 
 - Weak on holidays, with few examples to learn from.
 - Intervals slightly too narrow at short horizons.
 - The 2014 to 2015 data gap leaves those years thin.
+- The signal-timing gains are simulated on an invented junction, not measured.
 - Not a traffic control system.
 
 ## 11. Next steps
@@ -118,4 +135,4 @@ The models are served by a FastAPI service (`/health`, `/metrics`, `/forecast`, 
 2. **Holiday detail.** Use the holiday name (Christmas, Thanksgiving, Independence Day) and the days around it, instead of a single flag.
 3. **Calibrate the intervals** with conformal prediction on the validation year so coverage hits 80%.
 4. **Run the deep learning comparison** and test whether an average of LSTM and LightGBM beats both.
-5. **Run the signal-timing demo** and, later, check its plans in a traffic simulator.
+5. **Test the signal plans in a traffic simulator** (such as SUMO) with real junction counts, and forecast each approach separately instead of assuming the split.

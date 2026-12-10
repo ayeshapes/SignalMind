@@ -296,3 +296,17 @@ h=24: test MAE 223.9, vs historical_average: A better
 - pytest after training: 10 passed, 0 failed
 - Definition of done: fresh clone follows the README PASS; pytest passes PASS; CI green PASS in dry run (user to confirm on GitHub); write-up exists PASS (docs/WRITEUP.md)
 - Tag and push: for the user to run.
+
+## X2. Signal-timing demo (2026-12-10)
+- python -m pytest -q tests/test_signal.py -> 3 passed
+- python scripts/signal_demo.py --scale 0.25 / 0.15 / 0.35 (final results files are from the default 0.25)
+- Default scale: fixed 38.9 s/veh, adaptive (forecast) 29.9, oracle 29.5; oversaturated hours fixed 17.7%, adaptive 1.9%, oracle 1.8%
+- CHECK oracle at least as good as forecast, forecast close to oracle: PASS
+- CHECK share_hours_oversaturated: low for adaptive at 0.25; high at 0.35 (31.6% to 45.7%), so 0.35 delays are not quoted
+- Files: results/part6_signal.csv, results/part6_delay_by_hour.png
+- notes.md: Part 6 section with results and every assumption.
+- Dashboard: added a "Signal timing" tab to dashboard/app.py (Developer B's file; edit approved by the user on 2026-12-10). For the chosen hour it builds the fixed plan and the adaptive (Webster, from the 1-hour forecast) plan, plus the best possible plan when actual traffic is known, and shows cycle, greens, delay and delay saved. A sidebar slider sets the junction share (default 0.25). Uses B's signalmind.signal functions; no other file changed.
+- Checks: ruff check . passed, ruff format clean, pytest 10 passed; tab tested in a headless browser for 2018-06-05 17:00 (fixed 26.1 s/veh, adaptive 19.3, saved 6.8 = 26%), no errors.
+- Screenshot: docs/signal.png. README, MODEL_CARD.md and docs/WRITEUP.md updated, all labelled as simulation.
+- Diff for Developer B: dashboard_signal_tab.diff (send it so the next drop keeps the tab).
+- Commit: for the user to run (see reply).

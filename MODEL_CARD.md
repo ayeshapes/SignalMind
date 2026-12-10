@@ -11,7 +11,7 @@
 
 ## Intended use
 
-Research, teaching and demonstration of a leakage-safe time-series forecasting workflow: baselines first, time-based splits, statistical comparison, calibrated intervals and error analysis. Suitable for replaying historical forecasts in the included API and dashboard.
+Research, teaching and demonstration of a leakage-safe time-series forecasting workflow: baselines first, time-based splits, statistical comparison, calibrated intervals and error analysis. Suitable for replaying historical forecasts in the included API and dashboard, and for a simulated comparison of fixed-time and forecast-driven (adaptive) signal timing.
 
 ## Data
 
@@ -54,6 +54,10 @@ Share of test hours whose actual volume falls inside the 80% interval (target 0.
 
 The intervals are slightly too narrow at 1 to 12 hours. Treat them as indicative, not guaranteed.
 
+## Downstream use: simulated adaptive signal timing
+
+The 1-hour forecast feeds a Webster signal plan for an invented two-approach junction (25% of freeway volume, split 60/40 in the rush hours). Over 6,334 test hours of 2018 it gives an average delay of 29.9 s per vehicle against 38.9 s for a fixed 60 s plan (23% less), within 0.4 s of a plan that knows the true demand. This is a simulation with stated assumptions (see `notes.md`), not a measured or real-world gain, and at oversaturated peak hours the delay estimates are not reliable.
+
 ## Known failure cases
 
 From the error analysis on the 2018 test period (`notes.md`):
@@ -67,6 +71,6 @@ From the error analysis on the 2018 test period (`notes.md`):
 ## Must not be used for
 
 - **Not a live traffic system.** It replays stored 2012 to 2018 data and has never been tested on live feeds.
-- **Not a signal controller.** It must not be used to set traffic signal timings or make any real-world traffic control decision.
+- **Not a signal controller.** The signal-timing results are a simulation. The model must not be used to set real traffic signal timings or make any real-world traffic control decision.
 - **Not for other roads or directions.** It was trained on one westbound freeway sensor and does not transfer.
 - **Not for safety-critical or operational decisions,** including incident response, road closures or emergency planning, especially in snow or on holidays, where it is known to fail.

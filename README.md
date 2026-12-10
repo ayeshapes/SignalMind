@@ -1,6 +1,6 @@
 # SignalMind
 
-SignalMind forecasts hourly traffic volume on westbound I-94 between Minneapolis and St Paul, 1, 3, 6, 12 and 24 hours ahead, with an 80% prediction interval. It is trained on the UCI Metro Interstate Traffic Volume dataset (48,204 hourly records, October 2012 to September 2018). The main model is LightGBM, with one model per horizon plus 10th and 90th percentile quantile models for the interval. Data is always split by time (train to the end of 2016, validation 2017, test January to September 2018), models are chosen on validation only, and every model is compared with simple baselines using a paired block bootstrap. LightGBM beats the best baseline (the historical average for that weekday and hour) at every horizon. The forecasts are served through a FastAPI service and a Streamlit dashboard.
+SignalMind forecasts hourly traffic volume on westbound I-94 between Minneapolis and St Paul, 1, 3, 6, 12 and 24 hours ahead, with an 80% prediction interval. It is trained on the UCI Metro Interstate Traffic Volume dataset (48,204 hourly records, October 2012 to September 2018). The main model is LightGBM, with one model per horizon plus 10th and 90th percentile quantile models for the interval. Data is always split by time (train to the end of 2016, validation 2017, test January to September 2018), models are chosen on validation only, and every model is compared with simple baselines using a paired block bootstrap. LightGBM beats the best baseline (the historical average for that weekday and hour) at every horizon. The forecasts then drive a simulated adaptive traffic signal: each hour's 1-hour forecast sets the cycle length and green split with Webster's method, replacing a constant 60-second plan. In simulation this cuts average delay by 23% against fixed timing. The forecasts are served through a FastAPI service and a Streamlit dashboard.
 
 ## Results
 
@@ -25,6 +25,24 @@ What each improvement step bought (24 h validation MAE):
 | 3 | Rich features plus Optuna-tuned parameters | 214.7 |
 
 Drift check on the test year: PSI of traffic volume between training and test is 0.015 (stable). 7 of 39 test weeks have an error above 1.5 times the validation MAE, all linked to snowstorms or holidays. See `notes.md` for the full log, error analysis and SHAP notes, and the project report in [docs/WRITEUP.md](docs/WRITEUP.md).
+
+## Dynamic signal timing (simulation)
+
+Fixed-time signals run the same plan all day. SignalMind uses the 1-hour forecast to set a new plan every hour (Webster's method: cycle length from total demand, green split in proportion to each approach's demand) and compares it with a fixed 60-second, equal-green plan on every usable test hour of 2018 (6,334 hours). All plans are scored against the actual demand of that hour.
+
+| Plan | Average delay (s per vehicle) | Oversaturated hours |
+|---|---|---|
+| Fixed time (60 s, equal greens) | 38.9 | 17.7% |
+| Adaptive, from the forecast | **29.9** | 1.9% |
+| Best possible (knows actual demand) | 29.5 | 1.8% |
+
+The adaptive plan saves 9.0 s per vehicle (23%) and comes within 0.4 s of a plan that knows the true demand. Run it with `python scripts/signal_demo.py` (try `--scale 0.15` and `--scale 0.35`); results go to `results/part6_signal.csv` and `results/part6_delay_by_hour.png`.
+
+**This is a simulation, not a real controller.** The sensor is on a freeway, not at a junction, so its volume is scaled (25% reaches the junction) and split into two invented approaches. Other assumptions: 1,800 vehicles per hour of green per approach, 4 s lost time per phase, cycle 40 to 120 s, 7 s minimum green, two-term Webster delay. At the busiest peak hours many plans are oversaturated, where the delay formula understates delay, so peak-hour numbers are not reliable. See `notes.md` for the full results at three demand levels.
+
+The dashboard's **Signal timing** tab shows the fixed and adaptive plans side by side for any chosen hour, with the delay saved:
+
+![Signal timing tab](docs/signal.png)
 
 ## Screenshots
 
@@ -66,6 +84,7 @@ python scripts/error_analysis.py 24
 python scripts/error_analysis.py 1
 pip install shap && python scripts/explain.py       # optional SHAP chart
 python scripts/monitor_drift.py 24
+python scripts/signal_demo.py                      # fixed vs forecast-driven signal timing
 ```
 
 Serve and view:
@@ -78,7 +97,7 @@ curl "http://127.0.0.1:8000/forecast?as_of=2018-06-05T12:00:00"
 
 Set `SIGNALMIND_API` if the API runs on another address. API endpoints: `GET /health`, `GET /metrics`, `GET /forecast?as_of=<time>` (replays a stored hour) and `POST /predict` (your own 200+ hourly records).
 
-Not run for this release: the deep learning comparison (`train_deep.py`, `compare_deep_vs_gbm.py`, needs `requirements-deep.txt`), the graph model (`train_gnn.py`) and the signal-timing demo (`signal_demo.py`).
+Not run for this release: the deep learning comparison (`train_deep.py`, `compare_deep_vs_gbm.py`, needs `requirements-deep.txt`) and the graph model (`train_gnn.py`).
 
 ## Project layout
 
@@ -112,4 +131,5 @@ Hogue, J. (2019). Metro Interstate Traffic Volume [Dataset]. UCI Machine Learnin
 - Holidays are under-learned: only 35 holiday days in training, so holiday error at 24 h (MAE 611) is almost three times the overall error.
 - Intervals run slightly narrow at 1 to 12 h (coverage 0.69 to 0.74 against a target of 0.80).
 - A long data gap (August 2014 to June 2015) is dropped, not filled, so training has fewer 2014 to 2015 hours.
+- The signal-timing results are a simulation on an invented junction built from a freeway sensor; they are not real-world signal gains.
 - Not a traffic management or signal-control system; for research and demonstration only.
