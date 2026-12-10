@@ -286,3 +286,13 @@ h=24: test MAE 223.9, vs historical_average: A better
 - docs/WRITEUP.md: project report covering the problem; data and cleaning decisions; the leakage-safe split; baselines first; the improvement log; deep learning (X1 not done, stated); error analysis and drift; signal demo (X2 not done, stated); serving; limitations; next steps.
 - Linked from README.md (Results section).
 - Commit: for the user to run: git add docs/WRITEUP.md README.md && git commit -m "Add project write-up"
+
+## T27. Final definition-of-done check (2026-12-10)
+- Fresh-clone dry run: copied only the files git tracks (no data/, models/, results/, .venv) to a new folder, new Python 3.11 venv, followed the README.
+- pip install -r requirements.lock.txt; pip install -e .: OK
+- prepare_data.py (with the README's manual data fallback): 48,204 rows, splits 23,478 / 8,645 / 6,517: same as T5
+- ruff check .: All checks passed!; pytest before training: 7 passed, 3 skipped
+- tune_lgbm.py h1 and h24, then train_multi_horizon.py: test MAE 138.3 at 1 h and 223.9 at 24 h, identical to the reported results. 3, 6 and 12 h differ slightly (182.9, 199.0, 209.7 vs 183.8, 199.3, 214.3) because this dry run only tuned 1 h and 24 h, as in the short command list; the reported results tuned all five.
+- pytest after training: 10 passed, 0 failed
+- Definition of done: fresh clone follows the README PASS; pytest passes PASS; CI green PASS in dry run (user to confirm on GitHub); write-up exists PASS (docs/WRITEUP.md)
+- Tag and push: for the user to run.
