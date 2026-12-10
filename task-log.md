@@ -257,3 +257,9 @@ h=24: test MAE 223.9, vs historical_average: A better
 - Includes shap 0.51.0 (installed in T15) and optuna 5.1.0.
 - Windows check: no Linux-only packages (no uvloop, no NVIDIA or triton libraries). Windows-only helpers such as colorama are not listed but pip adds them automatically when installing from the file. Use Python 3.11 on Windows to match.
 - Commit: for the user to run: git add requirements.lock.txt && git commit -m "Lock dependency versions"
+
+## T22. Push and CI (2026-12-10)
+- Push is done by the user from D:\AI Project\signalmind.
+- CI dry run in Claude's workspace: copied only the files git would push (no data/, models/, results/, .venv), fresh Python 3.11 venv, then exactly the CI steps: pip install -r requirements.txt; pip install -e .; ruff check .; python -m pytest -q
+- Result: ruff "All checks passed!"; pytest 7 passed, 3 skipped (the API tests, as intended), 0 failed. CI should be green.
+- Note: Developer B's .gitignore ignores results/, so the results files will not be on GitHub (the guide expected them to be committed). The README results table (T24) covers this.
