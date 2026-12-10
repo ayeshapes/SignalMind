@@ -1,32 +1,16 @@
 """Report forecast drift on the test period. Prints only; writes no files."""
 
 import argparse
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from signalmind.config import load_config
 from signalmind.data import PROCESSED
-from signalmind.features import build_features
-from signalmind.serving import MIN_HISTORY, ForecastService
 
+RESULTS = Path('results')
 ALERT_RATIO = 1.5
-
-
-def absolute_errors(hourly, horizon):
-    """Absolute error for each usable observed target hour."""
-    bundles = ForecastService(horizons=(horizon,)).bundles
-    if horizon not in bundles:
-        raise SystemExit(f'no model for horizon {horizon} in models/')
-    bundle = bundles[horizon]
-    features = build_features(hourly, horizon)
-    complete = hourly['traffic_volume'].rolling(MIN_HISTORY).count().eq(MIN_HISTORY)
-    origins = features.index.intersection(hourly.index[complete])
-    targets = origins + pd.Timedelta(hours=horizon)
-    keep = targets.isin(hourly.index[hourly['observed'] == 1])
-    predicted = bundle['model'].predict(features.loc[origins[keep], bundle['features']])
-    actual = hourly.loc[targets[keep], 'traffic_volume']
-    return (actual - np.clip(predicted, 0, None)).abs()
 
 
 def psi(expected, actual, bins=10):
@@ -42,28 +26,28 @@ def psi(expected, actual, bins=10):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--horizon', type=int, default=24)
-    args = parser.parse_args()
+    parser.add_argument('horizon', type=int, nargs='?', default=24)
+    horizon = parser.parse_args().horizon
 
     split = load_config()['split']
     train_end = pd.Timestamp(split['train_end'])
     val_end = pd.Timestamp(split['val_end'])
-    hourly = pd.read_parquet(PROCESSED)
 
-    errors = absolute_errors(hourly, args.horizon)
-    val = errors[(errors.index > train_end) & (errors.index <= val_end)]
-    test = errors[errors.index > val_end]
-    if val.empty or test.empty:
-        raise SystemExit('no usable hours in the validation or test period')
+    # val_mae comes from the train-only model, so it is a fair reference.
+    table = pd.read_csv(RESULTS / 'part2_horizons.csv').set_index('horizon')
+    val_mae = table.at[horizon, 'val_mae']
+    preds = pd.read_parquet(RESULTS / f'preds_h{horizon}.parquet')
+    errors = (preds['y'] - preds['pred']).abs().set_axis(preds['target_time'])
 
-    weekly = test.resample('W').agg(['mean', 'count'])
+    weekly = errors.resample('W').agg(['mean', 'count'])
     weekly = weekly[weekly['count'] > 0].rename(columns={'mean': 'mae', 'count': 'hours'})
-    weekly['ratio'] = weekly['mae'] / val.mean()
+    weekly['ratio'] = weekly['mae'] / val_mae
 
+    hourly = pd.read_parquet(PROCESSED)
     volume = hourly.loc[hourly['observed'] == 1, 'traffic_volume'].dropna()
     drift = psi(volume[volume.index <= train_end], volume[volume.index > val_end])
 
-    print(f'horizon: {args.horizon} h, validation MAE: {val.mean():.1f}')
+    print(f'horizon: {horizon} h, validation MAE: {val_mae:.1f}')
     print('weekly test MAE (week ending):')
     print(weekly.round(2).to_string())
     above = int((weekly['ratio'] > ALERT_RATIO).sum())

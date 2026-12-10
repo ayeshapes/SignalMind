@@ -9,13 +9,12 @@ import argparse
 from pathlib import Path
 
 import matplotlib
-import numpy as np
 import pandas as pd
 
 from signalmind.config import load_config
 from signalmind.data import PROCESSED
 from signalmind.features import build_features
-from signalmind.serving import MIN_HISTORY, ForecastService
+from signalmind.serving import MIN_HISTORY, ForecastService, predict_bundle
 from signalmind.signal import avg_delay, fixed_plan, webster_plan
 
 matplotlib.use('Agg')
@@ -44,7 +43,7 @@ def test_demand(hourly, horizon, val_end):
     if horizon not in bundles:
         raise SystemExit(f'no model for horizon {horizon} in models/')
     bundle = bundles[horizon]
-    features = build_features(hourly, horizon)
+    features = build_features(hourly, horizon, 'rich', inference=True)
     complete = hourly['traffic_volume'].rolling(MIN_HISTORY).count().eq(MIN_HISTORY)
     origins = features.index.intersection(hourly.index[complete])
     targets = origins + pd.Timedelta(hours=horizon)
@@ -52,11 +51,11 @@ def test_demand(hourly, horizon, val_end):
     keep = (targets > val_end) & targets.isin(observed)
     if not keep.any():
         raise SystemExit('no usable hours in the test period')
-    predicted = bundle['model'].predict(features.loc[origins[keep], bundle['features']])
+    predicted = predict_bundle(bundle, features.loc[origins[keep]])[0]
     return pd.DataFrame(
         {
             'actual': hourly.loc[targets[keep], 'traffic_volume'],
-            'forecast': np.clip(predicted, 0, None),
+            'forecast': predicted,
         },
         index=targets[keep],
     )

@@ -1,9 +1,19 @@
 from pathlib import Path
 
 import joblib
+import numpy as np
 import pandas as pd
 
+from signalmind.features import build_features
+
 MIN_HISTORY = 200
+
+
+def predict_bundle(bundle, X):
+    """Return (point, lower, upper), clipped at 0 with lower <= point <= upper."""
+    X = X[bundle['features']]
+    point, q10, q90 = (np.clip(bundle[k].predict(X), 0, None) for k in ('point', 'q10', 'q90'))
+    return point, np.minimum(q10, point), np.maximum(q90, point)
 
 
 class ForecastService:
@@ -23,16 +33,18 @@ class ForecastService:
         if steps.ne(pd.Timedelta(hours=1)).any() or recent['traffic_volume'].isna().any():
             raise ValueError(f'gap in the last {MIN_HISTORY} hours of history')
 
-        from signalmind.features import build_features
-
         origin = history.index[-1]
         rows = []
         for horizon, bundle in sorted(self.bundles.items()):
-            x = build_features(history, horizon).loc[[origin], bundle['features']]
-            values = {
-                name: max(0.0, float(bundle[key].predict(x)[0]))
-                for name, key in (('forecast', 'model'), ('lower', 'lower'), ('upper', 'upper'))
-            }
-            target = origin + pd.Timedelta(hours=horizon)
-            rows.append({'horizon_h': horizon, 'target_time': target, **values})
+            X = build_features(history, horizon, 'rich', inference=True).loc[[origin]]
+            point, lower, upper = predict_bundle(bundle, X)
+            rows.append(
+                {
+                    'horizon_h': horizon,
+                    'target_time': origin + pd.Timedelta(hours=horizon),
+                    'forecast': float(point[0]),
+                    'lower': float(lower[0]),
+                    'upper': float(upper[0]),
+                }
+            )
         return rows
