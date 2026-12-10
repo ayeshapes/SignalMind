@@ -276,3 +276,8 @@ h=24: test MAE 223.9, vs historical_average: A better
 - README.md written with: summary; results table (from results/part2_horizons.md and part2_compare.json); improvement log; drift; the two screenshots (docs/forecast.png, docs/errors.png); install and run (Appendix A order, Windows and Linux activation, data fallback); serve and view; project layout; dataset citation; limitations.
 - All numbers come from this project's own results files and notes.md.
 - Commit: for the user to run: git add README.md && git commit -m "Add README"
+
+## T25. MODEL_CARD.md (2026-12-10)
+- MODEL_CARD.md written with: model details; intended use; data (source, sensor, period, cleaning); splits with sample counts; metrics per horizon with bootstrap mean differences, 95% CIs and verdicts; interval coverage; known failure cases; must-not-be-used-for.
+- All numbers from results/part2_horizons.md, results/part2_compare.json, notes.md and the T5 printout.
+- Commit: for the user to run: git add MODEL_CARD.md && git commit -m "Add model card"
