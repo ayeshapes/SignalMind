@@ -242,3 +242,11 @@ h=24: test MAE 223.9, vs historical_average: A better
 - Screenshots: docs/forecast.png and docs/errors.png
 - Servers stopped after the check.
 - Commit: for the user to run: git add . && git commit -m "Part 5: Streamlit dashboard"
+
+## T20. Drop 5, lint, tests and a clean re-run (2026-12-10)
+- No new drop: the Drop 5 files (signal timing, CI, Docker, drift script) came with Developer B's updated zip and were already installed. Recipe D install re-run: nothing new.
+- ruff check . -> All checks passed!
+- python -m pytest -q -> 10 passed, 0 failed
+- Clean re-run: deleted data/processed/ and models/lgbm_h*.joblib, then python scripts/prepare_data.py (same 48,204 rows and splits 23,478 / 8,645 / 6,517) and python scripts/train_multi_horizon.py
+- CHECK clean re-run reproduces part2_horizons.md: PASS, identical to the earlier file (max difference 0.0), so the pipeline is fully reproducible with seed 42.
+- Commit: for the user to run: git add . && git commit -m "Code drop 5"
