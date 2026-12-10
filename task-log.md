@@ -250,3 +250,10 @@ h=24: test MAE 223.9, vs historical_average: A better
 - Clean re-run: deleted data/processed/ and models/lgbm_h*.joblib, then python scripts/prepare_data.py (same 48,204 rows and splits 23,478 / 8,645 / 6,517) and python scripts/train_multi_horizon.py
 - CHECK clean re-run reproduces part2_horizons.md: PASS, identical to the earlier file (max difference 0.0), so the pipeline is fully reproducible with seed 42.
 - Commit: for the user to run: git add . && git commit -m "Code drop 5"
+
+## T21. Lock dependencies (2026-12-10)
+- pip freeze --exclude-editable > requirements.lock.txt (72 packages, Python 3.11)
+- --exclude-editable leaves out the local "-e signalmind" line, which only points at Claude's workspace path and would break on another machine.
+- Includes shap 0.51.0 (installed in T15) and optuna 5.1.0.
+- Windows check: no Linux-only packages (no uvloop, no NVIDIA or triton libraries). Windows-only helpers such as colorama are not listed but pip adds them automatically when installing from the file. Use Python 3.11 on Windows to match.
+- Commit: for the user to run: git add requirements.lock.txt && git commit -m "Lock dependency versions"
