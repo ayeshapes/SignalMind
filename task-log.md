@@ -90,3 +90,50 @@ wrote data/processed/hourly.parquet
 - git add . && git commit -m "Part 0: project setup and data preparation"
 - CHECK git log shows the commit: PASS
 - CHECK data/ is ignored: PASS (git check-ignore data/ matches; no data files staged)
+
+## T7. Run the tests, including the leakage check (2026-12-10)
+- python -m pytest -q -> 7 passed, 3 skipped, 0 failed
+- Leakage tests in tests/test_features.py (future volume does not change past features; no train target reaches validation): PASS
+- Skipped: the 3 API tests (need models/lgbm_h1.joblib, created in Part 2)
+- CHECK no failures: PASS
+- Commit: none needed for this task.
+
+## T8. Train baselines at 1 h and 24 h (2026-12-10)
+- python scripts/train_baselines.py --horizon 1 (about 20 s)
+```
+                        val_mae  test_mae
+model                                    
+lightgbm                  149.8     144.5
+hist_gradient_boosting    152.4     147.1
+random_forest             157.9     151.7
+ridge                     220.1     208.6
+historical_average        283.7     277.2
+seasonal_naive_week       302.2     338.1
+persistence               596.0     588.8
+best by validation MAE: lightgbm
+```
+- python scripts/train_baselines.py --horizon 24
+```
+                        val_mae  test_mae
+model                                    
+lightgbm                  221.4     230.1
+hist_gradient_boosting    222.2     226.9
+random_forest             225.9     241.7
+historical_average        283.3     279.1
+seasonal_naive_week       299.1     338.5
+ridge                     316.3     339.2
+persistence               549.4     564.8
+best by validation MAE: lightgbm
+```
+- Files: 14 models in models/ (7 per horizon) and results/part1_h1 and part1_h24 .csv/.md/_plot.png: all present
+- CHECK both runs finish and files exist: PASS
+- Commit: none (T9 commits Part 1).
+
+## T9. Review results, write notes.md (2026-12-10)
+- Read results/part1_h1.md, part1_h24.md and both plots. The 24 h plot shows LightGBM tracking the daily and weekly cycle closely, with the largest misses on rush-hour peaks.
+- CHECK at 24 h tree models clearly beat persistence (221-226 vs 549) and are at least as good as historical average (283): PASS
+- CHECK at 1 h persistence strong: DOES NOT HOLD AS EXPECTED, but not a bug. Persistence MAE 596.0 is exactly the mean absolute hour-to-hour change in the validation data (597.0, computed independently). The guide's expectation does not fit this freeway's sharp rush-hour swings.
+- CHECK R2 near 1.0 at 24 h: LightGBM val R2 0.968. Not a leakage sign: the historical average alone gets 0.947 because of the strong daily cycle, and the leakage tests pass.
+- notes.md created with the three sentences.
+- LightGBM 24 h validation MAE (for T10): 221.4
+- Commit: for the user to run (see the T9 reply).
