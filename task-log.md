@@ -47,3 +47,46 @@ Environment: Claude's cloud workspace (Linux), used instead of your PC.
     @@ -15 +15,2 @@
      ruff
     +optuna
+
+## T5. Prepare the data and check the splits (2026-12-10)
+- The UCI download is blocked from Claude's workspace, so the guide's fallback was used: Metro_Interstate_Traffic_Volume.csv.gz (uploaded by the user) placed in data/raw/.
+- python scripts/prepare_data.py output:
+```
+raw rows: 48204
+duplicate timestamps: 7629
+index range: 2012-10-02 09:00:00 -> 2018-09-30 23:00:00 (52551 hours)
+observed hours per year:
+date_time
+2012    2103
+2013    7294
+2014    4501
+2015    3593
+2016    7838
+2017    8713
+2018    6533
+8 largest gaps:
+                start                 end  hours
+0 2014-08-08 02:00:00 2015-06-11 19:00:00   7386
+1 2013-10-27 02:00:00 2013-11-06 03:00:00    242
+2 2015-06-14 21:00:00 2015-06-19 17:00:00    117
+3 2014-04-29 09:00:00 2014-05-04 04:00:00    116
+4 2015-10-23 12:00:00 2015-10-27 07:00:00     92
+5 2014-07-27 17:00:00 2014-07-30 08:00:00     64
+6 2013-08-31 01:00:00 2013-09-01 22:00:00     46
+7 2015-06-22 19:00:00 2015-06-24 03:00:00     33
+samples per split at horizon 1:
+  train: 23478
+  val: 8645
+  test: 6517
+wrote data/processed/hourly.parquet
+```
+- CHECK raw rows 48,204, index 2012-10-02 to 2018-09-30: PASS
+- CHECK long gaps around 2014-2015 (largest 2014-08-08 to 2015-06-11, 7,386 h): PASS, normal
+- CHECK each split in the thousands (train 23,478 / val 8,645 / test 6,517): PASS. config.yaml unchanged.
+- Test period: 2018-01-01 00:00 to 2018-09-30 23:00 (after val_end 2017-12-31 23:00). Example for T18: 2018-06-05T12:00:00.
+- Commit: none (T6 commits Part 0).
+
+## T6. Commit Part 0 (2026-12-10)
+- git add . && git commit -m "Part 0: project setup and data preparation"
+- CHECK git log shows the commit: PASS
+- CHECK data/ is ignored: PASS (git check-ignore data/ matches; no data files staged)
