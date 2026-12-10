@@ -34,3 +34,16 @@ Environment: Claude's cloud workspace (Linux), used instead of your PC.
 - CHECK pytest has no failures: PASS
 - Commit: "Code drop 1" (70007a9)
 - Warning for T5/T7: the drop has no signalmind/features.py, no scripts/train_baselines.py, and no leakage test (tests/test_features.py). pytest passes only because those tests are not there yet.
+
+## Drop 1 update and optuna (2026-12-10)
+- Merged Developer B's updated zip (features, metrics, models, stats, deep modules; all training scripts; conftest, test_features, test_stats). Kept our config.yaml.
+- pytest -q -> 7 passed, 3 skipped, 0 failed (leakage tests in test_features.py now run and pass).
+- Commit: "Code drop 1 (update from Developer B)"
+- At the user's request, Developer A added optuna to requirements.txt (B's file; exception approved by the user). optuna 5.1.0 installed, pytest still 7 passed, 3 skipped.
+- Commit: "Add optuna to requirements"
+- Diff to send Developer B so the fix survives the next drop:
+    --- a/requirements.txt
+    +++ b/requirements.txt
+    @@ -15 +15,2 @@
+     ruff
+    +optuna
