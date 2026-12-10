@@ -271,3 +271,8 @@ h=24: test MAE 223.9, vs historical_average: A better
 - Note: the week ending 2018-04-01 has only 16 hours of data (gap).
 - notes.md: drift section added.
 - Commit: for the user to run: git add . && git commit -m "Part 7: drift monitoring notes"
+
+## T24. README.md (2026-12-10)
+- README.md written with: summary; results table (from results/part2_horizons.md and part2_compare.json); improvement log; drift; the two screenshots (docs/forecast.png, docs/errors.png); install and run (Appendix A order, Windows and Linux activation, data fallback); serve and view; project layout; dataset citation; limitations.
+- All numbers come from this project's own results files and notes.md.
+- Commit: for the user to run: git add README.md && git commit -m "Add README"
