@@ -232,3 +232,13 @@ h=24: test MAE 223.9, vs historical_average: A better
 - CHECK five forecasts, lower <= forecast <= upper, actual filled in: PASS (all five actuals also fall inside their intervals)
 - Server stopped after the check.
 - Commit: for the user to run: git add . && git commit -m "Part 4: FastAPI service"
+
+## T19. Dashboard (2026-12-10)
+- Terminal 1: uvicorn app.main:app; Terminal 2: streamlit run dashboard/app.py (port 8501). Driven with a headless Chrome browser.
+- CHECK changing date and hour updates the view: PASS. Hour 8 -> 17 and date 2018-09-01 -> 2018-06-05 both changed the "Forecast made as of" time, chart and table.
+- CHECK actual near forecast, intervals plausible: PASS. On 2018-06-05 17:00 all five actuals are close to the forecasts; 4 of 5 inside the 80% interval (24 h actual 6,637 just above the upper bound 6,549).
+- CHECK "Model quality" tab: PASS (shows the part2_horizons metrics table from /metrics).
+- CHECK "Where it fails" tab: works, but differs from the guide: it shows the errors for the selected time (bar chart plus table), not the overall error_analysis_h24.png. Also the Forecast tab shows a chart and a table, not five forecast cards. Both are design differences in Developer B's dashboard, not failures.
+- Screenshots: docs/forecast.png and docs/errors.png
+- Servers stopped after the check.
+- Commit: for the user to run: git add . && git commit -m "Part 5: Streamlit dashboard"
