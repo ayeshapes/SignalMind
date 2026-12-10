@@ -137,3 +137,75 @@ best by validation MAE: lightgbm
 - notes.md created with the three sentences.
 - LightGBM 24 h validation MAE (for T10): 221.4
 - Commit: for the user to run (see the T9 reply).
+
+## T10 (guide T11). Richer features (2026-12-10)
+- Drop 2 code was already installed with B's updated zip, so T10's install step was not needed; the log table was created in notes.md with row 1 = 221.4.
+- python scripts/train_baselines.py --horizon 24 --feature-set rich --tag part2_rich
+```
+                        val_mae  test_mae
+model                                    
+hist_gradient_boosting    223.5     240.5
+lightgbm                  224.1     238.4
+random_forest             225.2     243.0
+historical_average        293.4     287.7
+seasonal_naive_week       298.3     339.5
+ridge                     313.6     334.6
+persistence               546.9     566.3
+best by validation MAE: hist_gradient_boosting
+```
+- CHECK LightGBM val MAE improves or not worse: NOT MET (221.4 -> 224.1). Logged as a finding, as the guide says.
+- notes.md: log row 2 added.
+- Commit: none for this task.
+
+## T12. Tune LightGBM with Optuna (2026-12-10)
+- python scripts/tune_lgbm.py --horizon 1 --trials 20 (about 3 min) -> results/best_params_h1.json, CV MAE 173.9
+- python scripts/tune_lgbm.py --horizon 24 --trials 20 (about 3 min) -> results/best_params_h24.json, CV MAE 268.6
+- Optional, done because runs were fast: horizons 3, 6, 12 -> CV MAE 237.4, 258.2, 270.7
+- CV MAE is expanding-window cross-validation inside the training period only, so it is not comparable with the validation MAE in the log.
+- CHECK both JSON files exist: PASS (all five exist)
+- Commit: none for this task.
+
+## T13. Multi-horizon models, intervals and statistics (2026-12-10)
+- python scripts/train_multi_horizon.py (about 1 min)
+```
+h=1: test MAE 138.3, vs historical_average: A better
+h=3: test MAE 183.8, vs historical_average: A better
+h=6: test MAE 199.3, vs historical_average: A better
+h=12: test MAE 214.3, vs historical_average: A better
+h=24: test MAE 223.9, vs historical_average: A better
+```
+| horizon | val_mae | test_mae | test_rmse | test_r2 | test_wape | baseline | baseline_val_mae | baseline_test_mae | coverage |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 148.709 | 138.344 | 221.069 | 0.987 | 0.042 | historical_average | 293.489 | 270.991 | 0.721 |
+| 3 | 190.296 | 183.801 | 309.921 | 0.975 | 0.055 | historical_average | 293.705 | 271.011 | 0.708 |
+| 6 | 202.276 | 199.343 | 346.601 | 0.969 | 0.060 | historical_average | 293.837 | 271.083 | 0.694 |
+| 12 | 212.380 | 214.252 | 387.029 | 0.962 | 0.065 | historical_average | 293.433 | 271.894 | 0.737 |
+| 24 | 214.712 | 223.862 | 406.126 | 0.958 | 0.067 | historical_average | 293.363 | 272.395 | 0.797 |
+
+- CHECK five rows, error grows with horizon: PASS (val 148.7, 190.3, 202.3, 212.4, 214.7)
+- CHECK interval_coverage_80 roughly 0.70-0.90: MOSTLY. 0.721, 0.708, 0.694, 0.737, 0.797; 6 h is just under 0.70, intervals slightly narrow at short horizons.
+- CHECK part2_compare.json: 'A better' vs historical_average at all five horizons (best baseline on validation is historical_average, not persistence).
+- notes.md: log row 3 = 214.7
+- Commit: none for this task.
+
+## T14. Error analysis (2026-12-10)
+- python scripts/error_analysis.py 24 -> MAE all 223.9, rain 203.3, snow n/a, holiday 610.6
+- python scripts/error_analysis.py 1 -> MAE all 138.3, rain 125.5, snow n/a, holiday 168.5
+- Files: results/error_analysis_h24.png, error_analysis_h1.png, worst_errors_h24.csv, worst_errors_h1.csv: all present
+- Looked up the dates of the ten worst errors (three 2018 snowstorms: 22 Jan, 5 Mar, 14 Apr; plus 4 July).
+- notes.md: five bullets added.
+- CHECK files exist and five bullets written: PASS
+- Commit: none for this task (T16 commits Part 2).
+
+## T15. SHAP explanation (2026-12-10)
+- pip install shap (0.51.0, installed in the venv only; not added to requirements.txt)
+- python scripts/explain.py -> wrote results/shap_h24.png from 2000 rows
+- CHECK PNG exists: PASS
+- notes.md: short SHAP paragraph added.
+- Commit: none for this task.
+
+## T16. Finish Part 2 (2026-12-10)
+- python -m pytest -q -> 10 passed, 0 skipped, 0 failed (the 3 API tests now run because the models and data exist)
+- notes.md has the improvement log (3 rows) and the five error-analysis bullets: PASS
+- 2.6 improvement experiments not started, as instructed.
+- Commit: for the user to run: git add . && git commit -m "Part 2: tuning, multi-horizon models, intervals, error analysis"
