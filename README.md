@@ -24,7 +24,7 @@ What each improvement step bought (24 h validation MAE):
 | 2 | Rich feature set | 224.1 (slightly worse) |
 | 3 | Rich features plus Optuna-tuned parameters | 214.7 |
 
-Drift check on the test year: PSI of traffic volume between training and test is 0.015 (stable). 7 of 39 test weeks have an error above 1.5 times the validation MAE, all linked to snowstorms or holidays. See `notes.md` for the full log, error analysis and SHAP notes.
+Drift check on the test year: PSI of traffic volume between training and test is 0.015 (stable). 7 of 39 test weeks have an error above 1.5 times the validation MAE, all linked to snowstorms or holidays. See `notes.md` for the full log, error analysis and SHAP notes, and the project report in [docs/WRITEUP.md](docs/WRITEUP.md).
 
 ## Screenshots
 

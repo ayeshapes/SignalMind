@@ -281,3 +281,8 @@ h=24: test MAE 223.9, vs historical_average: A better
 - MODEL_CARD.md written with: model details; intended use; data (source, sensor, period, cleaning); splits with sample counts; metrics per horizon with bootstrap mean differences, 95% CIs and verdicts; interval coverage; known failure cases; must-not-be-used-for.
 - All numbers from results/part2_horizons.md, results/part2_compare.json, notes.md and the T5 printout.
 - Commit: for the user to run: git add MODEL_CARD.md && git commit -m "Add model card"
+
+## T26. Write-up (2026-12-10)
+- docs/WRITEUP.md: project report covering the problem; data and cleaning decisions; the leakage-safe split; baselines first; the improvement log; deep learning (X1 not done, stated); error analysis and drift; signal demo (X2 not done, stated); serving; limitations; next steps.
+- Linked from README.md (Results section).
+- Commit: for the user to run: git add docs/WRITEUP.md README.md && git commit -m "Add project write-up"
