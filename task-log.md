@@ -263,3 +263,11 @@ h=24: test MAE 223.9, vs historical_average: A better
 - CI dry run in Claude's workspace: copied only the files git would push (no data/, models/, results/, .venv), fresh Python 3.11 venv, then exactly the CI steps: pip install -r requirements.txt; pip install -e .; ruff check .; python -m pytest -q
 - Result: ruff "All checks passed!"; pytest 7 passed, 3 skipped (the API tests, as intended), 0 failed. CI should be green.
 - Note: Developer B's .gitignore ignores results/, so the results files will not be on GitHub (the guide expected them to be committed). The README results table (T24) covers this.
+
+## T23. Drift monitoring (2026-12-10)
+- python scripts/monitor_drift.py 24
+- PSI training vs test volume: 0.0146 (below 0.1: stable)
+- Weeks above 1.5 x validation MAE (214.7): 7 of 39 (worst: week ending 2018-04-15, ratio 2.45)
+- Note: the week ending 2018-04-01 has only 16 hours of data (gap).
+- notes.md: drift section added.
+- Commit: for the user to run: git add . && git commit -m "Part 7: drift monitoring notes"

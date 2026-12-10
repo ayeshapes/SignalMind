@@ -29,3 +29,9 @@ Sources for storm dates: weather.gov/mpx/22January2018WinterStorm, dnr.state.mn.
 ## Part 2: SHAP (24 h model)
 
 The same hour last week is by far the strongest driver of the 24 h forecast, followed by the hour of day (t_hour_cos), current volume and the weekday. The holiday flag is rare but strong: on holidays it lowers the forecast by roughly 250 to 1,400 vehicles, so the model has learned that holidays are quieter, just not by enough for days like 4 July. Weather (temp_c) barely matters, consistent with the error analysis.
+
+## Part 7: drift monitoring (24 h model, test year 2018)
+
+- PSI of traffic volume, training vs test: 0.0146, well below 0.1, so the volume distribution is stable and there is no sign of drift.
+- 7 of 39 test weeks have an MAE above 1.5 times the validation MAE (214.7): the weeks ending 14 Jan, 28 Jan, 25 Feb, 11 Mar, 8 Apr, 15 Apr and 8 Jul 2018. The worst is the week of the 14 April blizzard (MAE 527, 2.45 times validation), followed by the weeks holding the 22 January storm, the 5 March storm and 4 July. Winter weeks run hotter overall; from May to September almost every week is below the validation MAE.
+- Reading: the bad weeks are one-off events (storms and holidays from the error analysis), not a lasting change in traffic, so retraining would not fix them. Better weather and holiday features would.
